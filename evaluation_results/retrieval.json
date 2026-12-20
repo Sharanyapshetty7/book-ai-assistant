@@ -1,0 +1,142 @@
+{
+  "settings": {
+    "date": "2026-12-18",
+    "llm": "gemini-3.5-flash-lite",
+    "embeddings": "sentence-transformers/all-MiniLM-L6-v2",
+    "chunk_size": 1000,
+    "chunk_overlap": 200,
+    "search_type": "mmr",
+    "top_k": 6,
+    "min_similarity": 0.25
+  },
+  "summary": {
+    "questions": 9,
+    "hit_rate": 0.4444444444444444,
+    "mrr": 0.27222222222222225,
+    "unanswerable_correct": "1/1"
+  },
+  "rows": [
+    {
+      "id": "research",
+      "retrieved_pages": [
+        26,
+        79,
+        79,
+        257,
+        26,
+        11
+      ],
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "email",
+      "retrieved_pages": [
+        258,
+        192,
+        38,
+        91,
+        15,
+        268
+      ],
+      "hit": false,
+      "rank": null
+    },
+    {
+      "id": "why_anh",
+      "retrieved_pages": [
+        21,
+        247,
+        36,
+        30,
+        57,
+        46
+      ],
+      "hit": true,
+      "rank": 1
+    },
+    {
+      "id": "why_adam",
+      "retrieved_pages": [
+        54,
+        158,
+        157,
+        150,
+        115,
+        122
+      ],
+      "hit": false,
+      "rank": null
+    },
+    {
+      "id": "flight_risk",
+      "retrieved_pages": [
+        187,
+        45,
+        181,
+        207,
+        45,
+        242
+      ],
+      "hit": false,
+      "rank": null
+    },
+    {
+      "id": "deadline",
+      "retrieved_pages": [
+        54,
+        93,
+        159,
+        56,
+        252,
+        76
+      ],
+      "hit": false,
+      "rank": null
+    },
+    {
+      "id": "birthplace",
+      "retrieved_pages": [
+        273,
+        166,
+        74,
+        66,
+        66,
+        207
+      ],
+      "hit": true,
+      "rank": 4
+    },
+    {
+      "id": "drink",
+      "retrieved_pages": [
+        280,
+        163,
+        120,
+        65,
+        73,
+        149
+      ],
+      "hit": true,
+      "rank": 5
+    },
+    {
+      "id": "order",
+      "retrieved_pages": [
+        70,
+        67,
+        57,
+        57,
+        91,
+        65
+      ],
+      "hit": false,
+      "rank": null
+    },
+    {
+      "id": "unanswerable",
+      "retrieved_pages": [],
+      "correctly_empty": true
+    }
+  ]
+}

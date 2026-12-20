@@ -1,0 +1,201 @@
+{
+  "settings": {
+    "date": "2026-12-18",
+    "llm": "gemini-3.5-flash-lite",
+    "embeddings": "sentence-transformers/all-MiniLM-L6-v2",
+    "chunk_size": 1000,
+    "chunk_overlap": 200,
+    "search_type": "mmr",
+    "top_k": 6,
+    "min_similarity": 0.25,
+    "rerank": true,
+    "neighbors": 2
+  },
+  "summary": {
+    "questions": 9,
+    "avg_chunks": 10.0,
+    "hit_rate": 0.7777777777777778,
+    "mrr": 0.6084656084656085,
+    "evidence_hit_rate": 0.6666666666666666,
+    "unanswerable_correct": "1/1"
+  },
+  "rows": [
+    {
+      "id": "research",
+      "retrieved_pages": [
+        26,
+        257,
+        79,
+        15,
+        26,
+        17,
+        27,
+        26,
+        27,
+        256
+      ],
+      "returned": 10,
+      "hit": true,
+      "rank": 1,
+      "evidence_hit": true
+    },
+    {
+      "id": "email",
+      "retrieved_pages": [
+        258,
+        257,
+        26,
+        38,
+        39,
+        268,
+        258,
+        259,
+        258,
+        259
+      ],
+      "returned": 10,
+      "hit": true,
+      "rank": 3,
+      "evidence_hit": false
+    },
+    {
+      "id": "why_anh",
+      "retrieved_pages": [
+        21,
+        43,
+        36,
+        30,
+        21,
+        35,
+        21,
+        22,
+        22,
+        42
+      ],
+      "returned": 10,
+      "hit": true,
+      "rank": 1,
+      "evidence_hit": true
+    },
+    {
+      "id": "why_adam",
+      "retrieved_pages": [
+        47,
+        54,
+        158,
+        206,
+        76,
+        57,
+        46,
+        47,
+        46,
+        47
+      ],
+      "returned": 10,
+      "hit": true,
+      "rank": 7,
+      "evidence_hit": true
+    },
+    {
+      "id": "flight_risk",
+      "retrieved_pages": [
+        45,
+        242,
+        129,
+        97,
+        110,
+        129,
+        45,
+        46,
+        45,
+        46
+      ],
+      "returned": 10,
+      "hit": true,
+      "rank": 1,
+      "evidence_hit": true
+    },
+    {
+      "id": "deadline",
+      "retrieved_pages": [
+        76,
+        54,
+        50,
+        93,
+        157,
+        57,
+        76,
+        77,
+        75,
+        77
+      ],
+      "returned": 10,
+      "hit": false,
+      "rank": null,
+      "evidence_hit": false
+    },
+    {
+      "id": "birthplace",
+      "retrieved_pages": [
+        66,
+        66,
+        67,
+        48,
+        239,
+        207,
+        67,
+        66,
+        65,
+        67
+      ],
+      "returned": 10,
+      "hit": true,
+      "rank": 1,
+      "evidence_hit": true
+    },
+    {
+      "id": "drink",
+      "retrieved_pages": [
+        73,
+        280,
+        163,
+        281,
+        204,
+        163,
+        73,
+        74,
+        73,
+        74
+      ],
+      "returned": 10,
+      "hit": true,
+      "rank": 1,
+      "evidence_hit": true
+    },
+    {
+      "id": "order",
+      "retrieved_pages": [
+        63,
+        166,
+        122,
+        69,
+        65,
+        76,
+        62,
+        63,
+        62,
+        64
+      ],
+      "returned": 10,
+      "hit": false,
+      "rank": null,
+      "evidence_hit": false
+    },
+    {
+      "id": "unanswerable",
+      "retrieved_pages": [],
+      "returned": 0,
+      "correctly_empty": true
+    }
+  ]
+}

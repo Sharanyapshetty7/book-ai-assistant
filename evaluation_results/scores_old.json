@@ -1,0 +1,28 @@
+{
+  "settings": {
+    "date": "2026-12-18",
+    "llm": "gemini-3.5-flash-lite",
+    "embeddings": "sentence-transformers/all-MiniLM-L6-v2",
+    "chunk_size": 1000,
+    "chunk_overlap": 200,
+    "search_type": "mmr",
+    "top_k": 6,
+    "min_similarity": 0.25
+  },
+  "items": {
+    "research": {
+      "llm_context_precision_with_reference": 0.0,
+      "context_recall": 0.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.9812110468851362,
+      "answer_correctness": 0.2787163787065008
+    },
+    "email": {
+      "llm_context_precision_with_reference": 0.3333333333,
+      "context_recall": 1.0,
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.6393020320023777,
+      "answer_correctness": 0.6283721390240982
+    }
+  }
+}

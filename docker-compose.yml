@@ -1,0 +1,36 @@
+# Run everything:  docker compose up --build
+# API docs: http://localhost:8000/docs      App: http://localhost:8501
+services:
+  api:
+    build: .
+    image: book-ai-assistant:latest
+    env_file: .env                      # GOOGLE_API_KEY comes from your .env, never from the image
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/data               # books and vectors survive restarts
+      - hf_cache:/home/app/.cache/huggingface   # models are downloaded once
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    restart: unless-stopped
+
+  ui:
+    image: book-ai-assistant:latest
+    command: ["streamlit", "run", "app/frontend/streamlit_app.py",
+              "--server.address", "0.0.0.0", "--server.port", "8501", "--server.headless", "true"]
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  chroma_data:
+  hf_cache:

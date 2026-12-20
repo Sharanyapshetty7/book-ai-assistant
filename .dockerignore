@@ -1,0 +1,20 @@
+# secrets and local data must never enter the image
+.env
+.env.*
+!.env.example
+chroma_db/
+evaluation_results/
+evaluation_baseline/
+*.pdf
+
+# not needed at runtime
+.git
+.gitignore
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+README.md
+Dockerfile
+docker-compose.yml

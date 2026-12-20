@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest==9.2.0
+reportlab
+ragas==0.4.4
