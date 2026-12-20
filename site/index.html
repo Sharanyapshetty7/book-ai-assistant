@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book AI Assistant: ask a PDF book a question, get the page it came from</title>
+<meta name="description" content="A retrieval-augmented generation system for PDF books, built with LangGraph, Gemini, ChromaDB, FastAPI and Streamlit, with measured retrieval results.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9A%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --paper: #F6F7F9; --ink: #12151C; --muted: #566070; --rule: #D8DCE4;
+  --accent: #2D3CE6; --tint: #E8EBFD; --bar-old: #B9BFCC;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #11131A; --ink: #ECEEF3; --muted: #A3ABBA; --rule: #2B303C;
+          --accent: #8E9AFF; --tint: #1C2140; --bar-old: #4A5163; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.65 var(--sans); }
+main { max-width: 46rem; margin: 0 auto; padding: 4.5rem 1.25rem 3rem; }
+h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.3rem, 7vw, 3.6rem); margin: 0 0 1.25rem; }
+h2 { font-size: 1.65rem; margin: 3.5rem 0 1rem; }
+p { margin: 0 0 1rem; max-width: 40rem; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+.lede { font-size: 1.25rem; color: var(--muted); max-width: 36rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1.75rem 0 0; }
+.button { display: inline-block; padding: .7rem 1.2rem; border-radius: 6px; font-weight: 600;
+          text-decoration: none; border: 2px solid var(--accent); }
+.button.primary { background: var(--accent); color: var(--paper); }
+.button.secondary { color: var(--accent); }
+
+.result { margin: 3.25rem 0 0; padding: 1.5rem 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
+.result h2 { margin: 0 0 .25rem; font-size: 1.3rem; }
+.result .note { color: var(--muted); font-size: .95rem; margin: 0 0 1.25rem; }
+.bars { display: grid; grid-template-columns: 7.5rem 1fr 4.5rem; gap: .6rem 1rem; align-items: center; }
+.bars .label { font-size: .95rem; }
+.track { height: 1.1rem; background: var(--tint); border-radius: 3px; overflow: hidden; }
+.fill { height: 100%; background: var(--bar-old); }
+.fill.new { background: var(--accent); }
+.bars .value { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+
+ul.plain { padding-left: 1.2rem; max-width: 40rem; }
+ul.plain li { margin-bottom: .55rem; }
+.flow { list-style: none; margin: 0; padding: 0 0 0 1.5rem; border-left: 2px solid var(--accent); max-width: 40rem; }
+.flow li { position: relative; padding: 0 0 1.1rem; }
+.flow li::before { content: ""; position: absolute; left: -1.95rem; top: .6rem; width: .65rem; height: .65rem;
+                   background: var(--paper); border: 2px solid var(--accent); border-radius: 50%; }
+.flow b { display: block; }
+.flow span { color: var(--muted); }
+
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: .96rem; font-variant-numeric: tabular-nums; }
+th, td { padding: .6rem .75rem; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; white-space: normal; }
+thead th { border-bottom: 2px solid var(--ink); font-weight: 600; }
+tr.best td { background: var(--tint); font-weight: 600; }
+caption { text-align: left; color: var(--muted); padding-bottom: .6rem; caption-side: bottom; padding-top: .6rem; }
+
+.stack { color: var(--muted); max-width: 40rem; }
+.video { aspect-ratio: 16 / 9; width: 100%; border: 1px solid var(--rule); border-radius: 6px; }
+footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .95rem; }
+@media (max-width: 30rem) {
+  .bars { grid-template-columns: 1fr 3.5rem; }
+  .bars .label { grid-column: 1 / -1; margin-top: .5rem; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ask a book a question. Get the page it came from.</h1>
+    <p class="lede">Upload a PDF, chat with it, and see which pages each answer relies on. I built it as a retrieval system I could measure, not just demo.</p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/YOUR-USERNAME/book-ai-assistant">View the code on GitHub</a>
+      <a class="button secondary" href="https://github.com/YOUR-USERNAME/book-ai-assistant/blob/main/docs/INTERVIEW_NOTES.md">Read the design notes</a>
+    </div>
+  </header>
+
+  <section class="result" aria-labelledby="result-title">
+    <h2 id="result-title">Finding the answer, not just the right page</h2>
+    <p class="note">Questions where the retrieved text actually contained the evidence, out of 9 questions about one novel.</p>
+    <div class="bars" role="img" aria-label="Evidence found for 3 of 9 questions at the start and 6 of 9 after improvements">
+      <span class="label">First version</span>
+      <div class="track"><div class="fill" style="width:33%"></div></div>
+      <span class="value">3 of 9</span>
+      <span class="label">After tuning</span>
+      <div class="track"><div class="fill new" style="width:67%"></div></div>
+      <span class="value">6 of 9</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>What it does</h2>
+    <ul class="plain">
+      <li>Answers questions about an uploaded PDF and cites the pages.</li>
+      <li>Understands follow-ups such as "What are its applications?".</li>
+      <li>Summarises a whole book, one chapter or a page range.</li>
+      <li>Says "not found" when the book does not contain the answer.</li>
+      <li>Has a REST API with documentation, and a Streamlit interface that uses only that API.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>How an answer is made</h2>
+    <ol class="flow">
+      <li><b>Rewrite follow-ups</b><span>Pronouns are resolved so the search makes sense on its own.</span></li>
+      <li><b>Search two ways</b><span>Meaning-based (vector) search and keyword search run together.</span></li>
+      <li><b>Rerank</b><span>A second model reads the question with each candidate and reorders the 30 best.</span></li>
+      <li><b>Add neighbours</b><span>The chunks next to the best matches are added, because answers cross page edges.</span></li>
+      <li><b>Answer and check</b><span>Gemini answers from the text only, then a check confirms the text supports it.</span></li>
+    </ol>
+  </section>
+
+  <section id="demo" hidden>
+    <h2>Demo video</h2>
+    <iframe class="video" src="" title="Book AI Assistant demo" allowfullscreen loading="lazy"></iframe>
+  </section>
+
+  <section>
+    <h2>What I measured</h2>
+    <p>I started with a baseline, studied each failing question in the book, and changed one thing at a time. Retrieval runs use no language-model calls, so they are cheap to repeat.</p>
+    <div class="table-wrap">
+      <table>
+        <caption>9 answerable questions, one novel. "Evidence" means a retrieved chunk contains a phrase that proves the answer; "page" only needs a chunk from the right page.</caption>
+        <thead><tr><th>Setup</th><th>Page hit</th><th>Evidence hit</th><th>MRR</th><th>Chunks sent</th></tr></thead>
+        <tbody>
+          <tr><td>Baseline</td><td>0.56</td><td>0.33</td><td>0.33</td><td>6.0</td></tr>
+          <tr><td>With reranker</td><td>0.67</td><td>0.33</td><td>0.59</td><td>6.0</td></tr>
+          <tr><td>Reranker + 1 neighbour</td><td>0.78</td><td>0.44</td><td>0.61</td><td>9.9</td></tr>
+          <tr class="best"><td>Reranker + 2 neighbours</td><td>0.78</td><td>0.67</td><td>0.61</td><td>10.0</td></tr>
+          <tr><td>Smaller chunks (600)</td><td>0.78</td><td>0.44</td><td>0.49</td><td>10.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The reranker mainly improved ranking, and neighbours improved coverage. Smaller chunks made things worse, so I kept the original size.</p>
+  </section>
+
+  <section>
+    <h2>What it does not do yet</h2>
+    <ul class="plain">
+      <li>The test set is small: 9 questions about one book. One question moves a score by 0.11, and I tuned on the same questions I studied.</li>
+      <li>Questions worded very differently from the book's text, such as "what does she order" for "I'll have...", are still missed.</li>
+      <li>Summaries are not fact-checked, and long books are sampled.</li>
+      <li>No sign-in, no scanned-PDF support, and the Docker setup is written but not yet built on my machine.</li>
+    </ul>
+    <p>This page shows the project; it is not a live app. The app runs on a laptop because the models need more memory than free hosting offers.</p>
+  </section>
+
+  <section>
+    <h2>Built with</h2>
+    <p class="stack">Python, LangChain, LangGraph, Google Gemini, sentence-transformers, ChromaDB, FastAPI, Pydantic, Streamlit, RAGAS, pytest and Docker. 111 automated tests with 92% line coverage, using fake models.</p>
+  </section>
+
+  <footer>Built by YOUR NAME. <a href="https://github.com/YOUR-USERNAME/book-ai-assistant">Source code</a></footer>
+</main>
+</body>
+</html>
